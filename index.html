@@ -247,10 +247,10 @@
     }
     .vakit-list { list-style: none; }
     .vakit-list li {
-      display: grid; grid-template-columns: 1fr 64px 64px; align-items: center;
+      display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px; column-gap: .4rem; align-items: center;
       padding: .5rem .6rem; border-radius: 14px; font-variant-numeric: tabular-nums;
     }
-    .vakit-list li.head { font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); padding-top: 0; padding-bottom: .25rem; }
+    .vakit-list li.head { font-size: .6rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--ink-soft); white-space: nowrap; padding-top: 0; padding-bottom: .25rem; }
     .vakit-list li > span:nth-child(n+2) { text-align: right; }
     .vakit-list li.next { background: var(--teal-soft); color: var(--teal); font-weight: 800; }
     .v-name { font-weight: 700; }
@@ -293,6 +293,34 @@
     .about-link:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
     .about-link svg { flex: none; }
     .about-link .arrow { margin-left: auto; opacity: .6; }
+    .about-btn { border: 0; width: 100%; margin-top: .4rem; font-family: var(--font-ui); cursor: pointer; text-align: left; }
+    .modal-scrim {
+      position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 1rem;
+      background: rgba(60,30,10,.45); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      opacity: 0; pointer-events: none; transition: opacity .25s;
+    }
+    .modal-scrim.open { opacity: 1; pointer-events: auto; }
+    .modal {
+      width: min(580px, 100%); max-height: 88vh; overflow-y: auto; padding: 1.4rem 1.4rem 1.5rem;
+      background: linear-gradient(180deg, #fffbf0, #fcefd8); border-radius: 28px;
+      box-shadow: 0 24px 60px rgba(60,30,10,.35); transform: translateY(18px) scale(.98); transition: transform .3s cubic-bezier(.2,.8,.2,1);
+    }
+    .modal-scrim.open .modal { transform: none; }
+    .modal:focus { outline: none; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; }
+    .modal h3 { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; }
+    .modal h4 { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 700; color: var(--gold-deep); margin: 1.1rem 0 .5rem; }
+    .modal p { font-size: .92rem; line-height: 1.7; color: var(--ink-soft); margin-top: .6rem; }
+    .modal blockquote {
+      margin: .8rem 0 .2rem; padding: .8rem 1rem; border-left: 3px solid var(--gold);
+      background: rgba(201,162,39,.1); border-radius: 0 14px 14px 0;
+      font-family: var(--font-serif); font-style: italic; font-size: 1.05rem; line-height: 1.6; color: var(--ink);
+    }
+    .modal .owner { color: var(--ink); margin-top: 1rem; }
+    .modal-close { flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(201,162,39,.16); color: var(--ink-soft); font-size: 1rem; cursor: pointer; }
+    .modal-close:hover { background: rgba(201,162,39,.3); }
+    .modal-close:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .modal-scrim, .modal { transition: none; } }
     @media (prefers-reduced-motion: reduce) { .drawer, .scrim, .bars i, .toast, .menu-btn { transition: none; } }
 
     @media (max-width: 480px) {
@@ -368,6 +396,11 @@
     <div class="drawer-title">Menü</div>
   </div>
 
+  <button class="about-link about-btn" id="aboutBtn" type="button" aria-haspopup="dialog">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+    Proje Hakkında <span class="arrow" aria-hidden="true">↗</span>
+  </button>
+
   <section class="d-card" aria-label="Ezan vakitleri">
     <div class="d-label">Ezan Vakitleri</div>
     <div class="next-pill" id="nextVakit">Yükleniyor…</div>
@@ -384,7 +417,7 @@
         <div class="h-ar" id="hAr" dir="rtl"></div>
       </div>
     </div>
-    <p class="d-note">Hicri gün akşam ezanıyla başlar. Ümmü'l-Kurâ takvimine göre hesaplanır; Diyanet takvimiyle bir gün fark olabilir.</p>
+    <p class="d-note">Hicri gün akşam ezanıyla başlar.</p>
   </section>
 
   <section class="d-card" aria-label="Ezan bildirimi">
@@ -397,16 +430,29 @@
     <button class="link-btn" id="notifTest" type="button">Deneme bildirimi gönder</button>
   </section>
 
-  <section class="d-card" aria-label="Proje hakkında">
-    <div class="d-label">Proje Hakkında</div>
-    <p class="about-text">
-      <strong>Osmanlı Zaman Pusulası</strong>, alaturka (ezani) ve alafranga (zevali) saati yan yana gösterir.
-      Gün akşam ezanıyla başlar ve o an saat 12:00'yi gösterir. Vakitler Aladhan üzerinden Diyanet hesaplama yöntemiyle alınır.
-    </p>
-    <p class="about-text" style="margin-top:.6rem">Proje <strong>Süleyman Çetin</strong>'e aittir.</p>
+</aside>
+
+<button class="menu-btn" id="menuBtn" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="drawer">
+  <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+</button>
+
+<div class="modal-scrim" id="aboutScrim" aria-hidden="true" inert>
+  <div class="modal" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" tabindex="-1">
+    <div class="modal-head">
+      <h3 id="aboutTitle">Proje Hakkında</h3>
+      <button class="modal-close" id="aboutClose" type="button" aria-label="Kapat">✕</button>
+    </div>
+    <p>Bu proje, geç Osmanlı döneminin estetik anlayışını modern web teknolojileriyle harmanlayarak, kullanıcıya aynı anda hem Alafranga (Avrupa/Zevalî) hem de Alaturka (Ezanî/Gurubî) zamanı gösteren interaktif bir dijital saat arayüzüdür.</p>
+    <h4>📖 Bir İmtiyazın Hikayesi: Johann Meyer'in İzinde</h4>
+    <p>Bu projenin temeli, 19. yüzyılın en büyük mühendislik meydan okumalarından birine dayanmaktadır.</p>
+    <p>Sultan II. Abdülhamid Han'ın hizmetinde sarayda görevli Alman saat ustası Johann Meyer, Avrupa'daki saat fabrikalarının "imkansız" dediği bir sorunu çözmek için 8 yılını feda etti: Güneşin batışına göre kendini her gün otomatik olarak ayarlayan bir saat geliştirmek.</p>
+    <p>1886 yılında Meyer, bu devrim niteliğindeki "Ezanî Saat" mekanizmasını tamamlayarak Sultan'a takdim etti. Meyer, saati sunarken şu tarihi sözleri not düşmüştür:</p>
+    <blockquote>"Avrupa'daki saat fabrikatörleri zamanı alaturka olarak göstermek için kendi kendine ayar edilir bir saat imalinin olanaksız olduğunu beyan etmişler iken, bendeniz sekiz sene bu husus hakkında düşünüp uğraştıktan sonra... her gün güneşin batışına bağlı olarak kendi kendine ayar edilir bir saat imaline muvaffak oldum."</blockquote>
+    <p>Bu dijital uygulama, Meyer'in meşakkatle vücuda getirdiği o mekanik dehanın, 21. yüzyıl yazılım dünyasındaki bir yansımasıdır.</p>
+    <p class="owner">Proje <strong>Süleyman Çetin</strong>'e aittir.</p>
     <div class="about-links">
       <a class="about-link" href="https://www.suleymancetin.com.tr/" target="_blank" rel="noopener noreferrer">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.500 18.300 12 21c-2.500-2.700-3.800-5.700-3.800-9S9.500 5.700 12 3z"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.500 5.700 12 3z"/></svg>
         Süleyman Çetin · Web Sitesi <span class="arrow" aria-hidden="true">↗</span>
       </a>
       <a class="about-link sponsor" href="https://github.com/sponsors/suleymancetinx" target="_blank" rel="noopener noreferrer">
@@ -414,12 +460,8 @@
         GitHub'da Sponsor Ol <span class="arrow" aria-hidden="true">↗</span>
       </a>
     </div>
-  </section>
-</aside>
-
-<button class="menu-btn" id="menuBtn" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="drawer">
-  <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
-</button>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -724,7 +766,7 @@
                `<span class="v-time">${t == null ? '—' : hm(t)}</span><span class="v-alt">${t == null ? '—' : alaturkaHM(t)}</span></li>`;
       }).join('');
     setText('timesNote',
-      maghribSource === 'api'   ? 'Kaynak: Aladhan · Diyanet hesaplama yöntemi. Alaturka sütununda akşam ezanı 12:00 sayılır.' :
+      maghribSource === 'api'   ? '' :
       maghribSource === 'cache' ? 'Çevrimdışı: bugünün kayıtlı vakitleri gösteriliyor.' :
                                   'Vakitler alınamadı; yalnızca akşam vakti hesaplandı.');
   }
@@ -835,7 +877,24 @@
   }
   menuBtn.addEventListener('click', () => setMenu(!drawer.classList.contains('open')));
   scrim.addEventListener('click', () => setMenu(false));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) setMenu(false); });
+  /* hakkında popup */
+  const aboutBtn = $('aboutBtn'), aboutScrim = $('aboutScrim'), aboutModal = $('aboutModal');
+  function setAbout(open) {
+    aboutScrim.classList.toggle('open', open);
+    aboutScrim.setAttribute('aria-hidden', open ? 'false' : 'true');
+    aboutScrim.inert = !open;
+    drawer.inert = open;
+    menuBtn.inert = open;
+    if (open) { aboutModal.scrollTop = 0; aboutModal.focus(); } else aboutBtn.focus();
+  }
+  aboutBtn.addEventListener('click', () => setAbout(true));
+  $('aboutClose').addEventListener('click', () => setAbout(false));
+  aboutScrim.addEventListener('click', e => { if (e.target === aboutScrim) setAbout(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (aboutScrim.classList.contains('open')) setAbout(false);
+    else if (drawer.classList.contains('open')) setMenu(false);
+  });
 
   /* ── Ana döngü ── */
   function tick() {
