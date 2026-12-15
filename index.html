@@ -3,297 +3,392 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fbf1df" />
   <title>Osmanlı Zaman Pusulası</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --gold-dark:   #8b6914;
-      --gold-mid:    #c9a227;
-      --gold-light:  #f0d060;
-      --cream:       #f5edd8;
-      --cream-dark:  #e8d5a8;
-      --brown-deep:  #3d1c02;
-      --brown-mid:   #7a5c28;
-      --brown-light: #8b4513;
-      --red-hand:    #b8292e;
+      --ink:        #4a2c14;
+      --ink-soft:   #8a6a4a;
+      --gold:       #c9a227;
+      --gold-deep:  #a9801c;
+      --gold-light: #f3dc8c;
+      --cream:      #fff9ec;
+      --sand:       #f6e7c8;
+      --coral:      #e4604f;
+      --teal:       #2f8f83;
+      --teal-soft:  #d9efe9;
+      --card:       rgba(255,255,255,.72);
       --font-serif:  'Cormorant Garamond', serif;
       --font-arabic: 'Amiri', serif;
+      --font-ui:     'Nunito', system-ui, sans-serif;
     }
 
+    html { -webkit-text-size-adjust: 100%; }
+
     body {
-      font-family: var(--font-serif);
+      font-family: var(--font-ui);
+      color: var(--ink);
       min-height: 100vh;
-      background:
-        radial-gradient(ellipse at 50% 0%,   rgba(180,140,60,.12) 0%, transparent 60%),
-        radial-gradient(ellipse at 20% 80%,  rgba(140,100,30,.08) 0%, transparent 50%),
-        radial-gradient(ellipse at 80% 80%,  rgba(160,110,40,.07) 0%, transparent 50%),
-        linear-gradient(160deg, #f5edd8 0%, #ede0c0 40%, #e8d5a8 100%);
+      background: linear-gradient(165deg, #fff6e3 0%, #fbe9cf 50%, #f7dcc0 100%);
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      padding: 2.5rem 1rem 3rem;
+      justify-content: center;
+      padding: 2.25rem 1rem 3rem;
       position: relative;
       overflow-x: hidden;
     }
 
-    /* ── Full-page Rumi pattern ── */
+    /* soft floating colour blobs */
+    .blob { position: fixed; border-radius: 50%; filter: blur(70px); opacity: .55; pointer-events: none; z-index: 0; }
+    .blob.b1 { width: 340px; height: 340px; background: #f9c9a8; top: -90px; left: -80px; }
+    .blob.b2 { width: 300px; height: 300px; background: #bfe6dc; bottom: -80px; right: -60px; }
+    .blob.b3 { width: 220px; height: 220px; background: #f6df9a; top: 45%; left: 55%; opacity: .35; }
+
+    /* subtle geometric pattern */
     body::before {
       content: '';
-      position: fixed;
-      inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%238b6914' stroke-width='.8'%3E%3Cpolygon points='60,6 114,33 114,87 60,114 6,87 6,33'/%3E%3Cpolygon points='60,20 98,40 98,80 60,100 22,80 22,40'/%3E%3Ccircle cx='60' cy='60' r='18'/%3E%3Cline x1='60' y1='6' x2='60' y2='114'/%3E%3Cline x1='6' y1='60' x2='114' y2='60'/%3E%3Cline x1='16.7' y1='16.7' x2='103.3' y2='103.3'/%3E%3Cline x1='103.3' y1='16.7' x2='16.7' y2='103.3'/%3E%3C/g%3E%3C/svg%3E");
-      background-size: 120px 120px;
-      opacity: .04;
-      pointer-events: none;
-      z-index: 0;
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .05;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='none' stroke='%238b6914' stroke-width='.8'%3E%3Cpolygon points='45,4 86,24.5 86,65.5 45,86 4,65.5 4,24.5'/%3E%3Ccircle cx='45' cy='45' r='14'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 90px 90px;
     }
 
     .page { position: relative; z-index: 1; width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; }
 
     /* ── Header ── */
-    header { text-align: center; margin-bottom: 2.5rem; width: 100%; }
-
-    .dots { display: flex; justify-content: center; gap: .45rem; margin-bottom: 1rem; }
-    .dot  { width: 6px; height: 6px; border-radius: 50%; background: var(--gold-mid); }
-
+    header { text-align: center; margin-bottom: 2rem; width: 100%; }
+    .crescent { width: 44px; height: 44px; margin: 0 auto .5rem; display: block; filter: drop-shadow(0 4px 8px rgba(201,162,39,.35)); }
     h1 {
       font-family: var(--font-arabic);
-      font-size: clamp(2.2rem, 7vw, 3.8rem);
+      font-size: clamp(2.1rem, 7vw, 3.4rem);
       font-weight: 700;
-      color: #6b2d0a;
-      letter-spacing: .05em;
-      line-height: 1.2;
-      text-shadow: 0 2px 8px rgba(80,40,10,.15);
-      margin-bottom: .25rem;
+      color: #7a3412;
+      line-height: 1.3;
+      text-shadow: 0 2px 10px rgba(122,52,18,.12);
     }
     h2 {
-      font-size: clamp(1.1rem, 3vw, 1.6rem);
-      font-weight: 600;
-      color: rgba(90,55,20,.75);
-      letter-spacing: .12em;
-      margin-bottom: .9rem;
-    }
-    .sub-header {
-      display: flex; align-items: center; gap: .6rem; justify-content: center;
-    }
-    .sub-header::before, .sub-header::after {
-      content: ''; flex: 1; max-width: 120px; height: 1px;
-      background: linear-gradient(90deg, transparent, var(--gold-mid), transparent);
-    }
-    .sub-header span { font-size: .85rem; letter-spacing: .25em; color: rgba(100,70,25,.6); }
-
-    /* ── Clocks row ── */
-    .clocks-row {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: center;
-      gap: 2.5rem;
-      flex-wrap: wrap;
-      width: 100%;
-    }
-
-    .clock-wrap { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
-
-    /* ── Gold frame ── */
-    .gold-ring {
-      border-radius: 50%;
-      padding: 10px;
-      background: conic-gradient(from 0deg, #8b6914 0%, #c9a227 15%, #f0d060 30%, #f5d855 45%, #c9a227 50%, #8b6914 60%, #c9a227 70%, #f0d060 80%, #c9a227 90%, #8b6914 100%);
-      box-shadow:
-        0 0 0 2px #8b6914,
-        0 0 20px rgba(200,160,40,.4),
-        0 8px 32px rgba(80,50,10,.4);
-    }
-
-    canvas {
-      display: block;
-      border-radius: 50%;
-    }
-
-    /* ── Clock label area ── */
-    .clock-label { text-align: center; }
-    .clock-sublabel {
-      font-size: .7rem;
-      letter-spacing: .24em;
-      text-transform: uppercase;
-      color: rgba(120,80,30,.65);
-      margin-bottom: .25rem;
-    }
-    .clock-digital {
-      font-size: 1.55rem;
-      font-weight: 700;
-      color: #5a2a06;
-      letter-spacing: .14em;
-    }
-    .clock-name {
-      font-size: 1rem;
-      font-weight: 600;
-      color: rgba(100,65,20,.6);
-      letter-spacing: .1em;
-      margin-top: .2rem;
-    }
-    .clock-status {
-      font-size: .75rem;
-      color: rgba(120,80,30,.5);
-      margin-top: .2rem;
-    }
-
-    /* ── Separator ── */
-    .sep {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: .75rem;
-    }
-    .sep-line { width: 1px; height: 100px; background: linear-gradient(to bottom, transparent, rgba(180,140,60,.3), transparent); }
-    .sep-hex { opacity: .7; }
-    @media (max-width: 600px) { .sep { display: none; } }
-
-    /* ── Ihtiyat panel ── */
-    .panel {
-      margin-top: 2rem;
-      width: 100%;
-      max-width: 360px;
-      background: rgba(245,232,196,.55);
-      border: 1px solid rgba(180,140,60,.2);
-      border-radius: 1rem;
-      padding: 1.25rem 1.5rem;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 4px 24px rgba(80,50,10,.08);
-      text-align: center;
-    }
-    .panel-sup { font-size: .65rem; letter-spacing: .24em; text-transform: uppercase; color: rgba(120,80,30,.6); margin-bottom: .2rem; }
-    .panel-title { font-size: 1rem; font-weight: 600; color: #5a2a06; letter-spacing: .07em; margin-bottom: 1rem; }
-
-    .ihtiyat-btns { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; }
-    .ihtiyat-btn {
-      width: 48px; height: 48px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(180,140,60,.3);
-      background: rgba(230,210,170,.6);
-      color: var(--brown-mid);
       font-family: var(--font-serif);
-      font-size: .95rem;
+      font-size: clamp(1.1rem, 3.2vw, 1.5rem);
       font-weight: 600;
-      cursor: pointer;
-      transition: transform .15s, box-shadow .15s, background .15s, border-color .15s;
-      letter-spacing: .04em;
+      color: var(--ink-soft);
+      letter-spacing: .14em;
+      margin: .1rem 0 1rem;
     }
-    .ihtiyat-btn:hover { transform: scale(1.05); }
-    .ihtiyat-btn.active {
-      background: conic-gradient(from 0deg, #8b6914 0%, #c9a227 30%, #f0d060 50%, #c9a227 70%, #8b6914 100%);
-      border: 2px solid var(--gold-dark);
-      color: var(--brown-deep);
-      transform: scale(1.1);
-      box-shadow: 0 2px 12px rgba(180,140,60,.4), inset 0 1px 2px rgba(255,240,180,.4);
+    .chips { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+    .chip {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .35rem .85rem;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid rgba(201,162,39,.25);
+      box-shadow: 0 2px 10px rgba(122,80,30,.07);
+      font-size: .82rem; font-weight: 600; color: var(--ink-soft);
+      backdrop-filter: blur(6px);
     }
-    .panel-note { font-size: .75rem; color: rgba(120,80,30,.5); margin-top: .75rem; }
+    .chip.arabic { font-family: var(--font-arabic); font-size: 1rem; font-weight: 700; color: var(--teal); }
+    .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
 
-    /* ── Info box ── */
-    .info-box {
-      margin-top: 1rem;
-      width: 100%;
-      max-width: 480px;
-      background: rgba(245,232,196,.55);
-      border: 1px solid rgba(180,140,60,.2);
-      border-radius: 1rem;
-      padding: 1.1rem 1.4rem;
-      box-shadow: 0 4px 24px rgba(80,50,10,.08);
-      font-size: .97rem;
-      line-height: 1.65;
-      color: rgba(100,65,20,.75);
+    /* ── Clock cards ── */
+    .clocks-row { display: flex; gap: 1.25rem; justify-content: center; flex-wrap: wrap; width: 100%; }
+
+    .card {
+      flex: 1 1 320px; max-width: 420px;
+      display: flex; flex-direction: column; align-items: center; gap: 1rem;
+      padding: 1.4rem 1.25rem 1.5rem;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: 32px;
+      box-shadow: 0 10px 40px rgba(122,80,30,.12), inset 0 1px 0 rgba(255,255,255,.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .3rem .9rem; border-radius: 999px;
+      font-size: .68rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+    }
+    .badge.a { background: #e4efff; color: #3a62a8; }
+    .badge.t { background: var(--teal-soft); color: var(--teal); }
+
+    .ring {
+      border-radius: 50%;
+      padding: 7px;
+      background: conic-gradient(from 20deg, #c9a227, #f6e08e, #c9a227, #a9801c, #f6e08e, #c9a227);
+      box-shadow: 0 0 0 5px rgba(255,255,255,.7), 0 14px 34px rgba(122,80,30,.25);
+      line-height: 0;
+    }
+    canvas { display: block; border-radius: 50%; }
+
+    .clock-label { text-align: center; }
+    .clock-digital {
+      font-size: 2rem; font-weight: 800; letter-spacing: .08em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .clock-name { font-family: var(--font-serif); font-size: 1.15rem; font-weight: 700; color: var(--ink-soft); letter-spacing: .12em; }
+    .clock-status {
+      margin-top: .5rem;
+      display: inline-block;
+      padding: .28rem .8rem; border-radius: 999px;
+      background: rgba(201,162,39,.14);
+      font-size: .78rem; font-weight: 600; color: var(--gold-deep);
+    }
+    .clock-next { margin-top: .35rem; font-size: .75rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+    /* ── Ihtiyat ── */
+    .panel {
+      margin-top: 1.5rem; width: 100%; max-width: 420px;
+      padding: 1.2rem 1.25rem;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: 28px;
+      box-shadow: 0 8px 30px rgba(122,80,30,.1);
+      backdrop-filter: blur(12px);
       text-align: center;
     }
-    .info-box strong { color: var(--brown-light); }
+    .panel-sup { font-size: .65rem; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-soft); }
+    .panel-title { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; margin: .1rem 0 .9rem; }
+    .segmented {
+      display: inline-flex; flex-wrap: wrap; justify-content: center; gap: .25rem;
+      padding: .3rem; border-radius: 999px; background: rgba(201,162,39,.14);
+    }
+    .ihtiyat-btn {
+      min-width: 46px; height: 40px; padding: 0 .8rem;
+      border: 0; border-radius: 999px; background: transparent;
+      font: 700 .92rem var(--font-ui); color: var(--ink-soft);
+      cursor: pointer; transition: background .2s, color .2s, box-shadow .2s, transform .15s;
+    }
+    .ihtiyat-btn:hover { background: rgba(255,255,255,.6); }
+    .ihtiyat-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+    .ihtiyat-btn.active {
+      background: #fff; color: var(--teal);
+      box-shadow: 0 3px 10px rgba(122,80,30,.18);
+      transform: scale(1.04);
+    }
+    .panel-note { font-size: .78rem; color: var(--ink-soft); margin-top: .8rem; }
 
-    /* ── Footer ── */
-    footer { margin-top: 1.75rem; text-align: center; }
-    footer p { font-size: .72rem; letter-spacing: .25em; color: rgba(120,80,30,.4); }
+    /* ── Info ── */
+    .info-box {
+      margin-top: 1rem; width: 100%; max-width: 560px;
+      padding: 1.1rem 1.4rem;
+      background: rgba(255,255,255,.5);
+      border: 1px dashed rgba(201,162,39,.5);
+      border-radius: 24px;
+      font-size: .95rem; line-height: 1.7; color: var(--ink-soft); text-align: center;
+    }
+    .info-box strong { color: var(--teal); }
+
+    footer { margin-top: 1.5rem; text-align: center; font-size: .72rem; letter-spacing: .2em; color: rgba(138,106,74,.7); }
+
+    /* ── Hamburger + drawer ── */
+    .menu-btn {
+      position: fixed; top: 14px; right: 14px; z-index: 60;
+      width: 52px; height: 52px; border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.85);
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(122,80,30,.18);
+      cursor: pointer; transition: transform .2s, box-shadow .2s;
+    }
+    .menu-btn:hover { transform: translateY(-1px) scale(1.04); box-shadow: 0 12px 28px rgba(122,80,30,.24); }
+    .menu-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+    .bars { position: absolute; left: 15px; top: 17px; width: 22px; height: 18px; }
+    .bars i {
+      position: absolute; right: 0; height: 2.6px; border-radius: 3px;
+      background: linear-gradient(90deg, var(--teal), var(--gold));
+      transition: width .25s, transform .3s, opacity .2s, top .3s;
+      transform-origin: center;
+    }
+    .bars i:nth-child(1) { top: 0;      width: 22px; }
+    .bars i:nth-child(2) { top: 7.7px;  width: 13px; }
+    .bars i:nth-child(3) { top: 15.4px; width: 17px; }
+    .menu-btn:hover .bars i { width: 22px; }
+    .menu-btn.open .bars i:nth-child(1) { top: 7.7px; width: 22px; transform: rotate(45deg); }
+    .menu-btn.open .bars i:nth-child(2) { width: 0; opacity: 0; }
+    .menu-btn.open .bars i:nth-child(3) { top: 7.7px; width: 22px; transform: rotate(-45deg); }
+
+    .scrim {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(60,30,10,.28); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+      opacity: 0; pointer-events: none; transition: opacity .3s;
+    }
+    .scrim.open { opacity: 1; pointer-events: auto; }
+
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 55;
+      width: min(400px, 92vw); padding: 1.25rem 1.1rem 2rem; overflow-y: auto;
+      background: linear-gradient(180deg, rgba(255,251,240,.97), rgba(252,238,214,.97));
+      border-left: 1px solid rgba(255,255,255,.8);
+      border-radius: 32px 0 0 32px;
+      box-shadow: -16px 0 48px rgba(80,50,10,.2);
+      transform: translateX(105%); transition: transform .35s cubic-bezier(.2,.8,.2,1);
+    }
+    .drawer.open { transform: none; }
+    .drawer:focus { outline: none; }
+    .drawer-head { padding: .3rem 3.8rem .5rem .3rem; }
+    .drawer-title { font-family: var(--font-serif); font-size: 1.7rem; font-weight: 700; }
+
+    .d-card {
+      margin-top: .8rem; padding: 1rem 1rem 1.05rem;
+      background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.9);
+      border-radius: 22px; box-shadow: 0 4px 18px rgba(122,80,30,.08);
+    }
+    .d-label { font-size: .65rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: .6rem; }
+    .d-note { font-size: .74rem; color: var(--ink-soft); margin-top: .65rem; line-height: 1.5; }
+    .next-pill {
+      display: inline-block; margin-bottom: .6rem; padding: .3rem .8rem; border-radius: 999px;
+      background: var(--teal-soft); color: var(--teal);
+      font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    .vakit-list { list-style: none; }
+    .vakit-list li {
+      display: grid; grid-template-columns: 1fr 64px 64px; align-items: center;
+      padding: .5rem .6rem; border-radius: 14px; font-variant-numeric: tabular-nums;
+    }
+    .vakit-list li.head { font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); padding-top: 0; padding-bottom: .25rem; }
+    .vakit-list li > span:nth-child(n+2) { text-align: right; }
+    .vakit-list li.next { background: var(--teal-soft); color: var(--teal); font-weight: 800; }
+    .v-name { font-weight: 700; }
+    .v-alt { color: var(--ink-soft); font-size: .9rem; }
+    .vakit-list li.next .v-alt { color: var(--teal); }
+    .vakit-list li.muted { display: block; color: var(--ink-soft); font-size: .85rem; }
+
+    .h-row { display: flex; align-items: center; gap: .9rem; }
+    .h-day { font-family: var(--font-serif); font-size: 3.4rem; font-weight: 700; line-height: 1; color: var(--gold-deep); min-width: 64px; text-align: center; }
+    .h-month { font-weight: 800; font-size: 1.05rem; }
+    .h-ar { font-family: var(--font-arabic); font-size: 1.1rem; color: var(--teal); }
+
+    .set-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+    .set-title { font-weight: 800; }
+    .switch { flex: none; position: relative; width: 54px; height: 32px; border: 0; border-radius: 999px; background: #e2d3b5; cursor: pointer; transition: background .25s; }
+    .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); transition: transform .25s; }
+    .switch.on { background: var(--teal); }
+    .switch.on::after { transform: translateX(22px); }
+    .switch:focus-visible, .link-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+    .link-btn { margin-top: .5rem; padding: .2rem 0; border: 0; background: transparent; font: 700 .8rem var(--font-ui); color: var(--teal); text-decoration: underline; cursor: pointer; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 22px; z-index: 70; transform: translate(-50%, 160%);
+      max-width: min(92vw, 420px); padding: .75rem 1.1rem; border-radius: 18px; text-align: center;
+      background: #2b6f66; color: #fff; font-weight: 700; font-size: .88rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: transform .35s;
+    }
+    .toast.show { transform: translate(-50%, 0); }
+    @media (prefers-reduced-motion: reduce) { .drawer, .scrim, .bars i, .toast, .menu-btn { transition: none; } }
+
+    @media (max-width: 480px) {
+      body { padding-top: 1.5rem; }
+      .card { padding: 1.1rem .75rem 1.25rem; border-radius: 28px; }
+      .clock-digital { font-size: 1.7rem; }
+    }
   </style>
 </head>
 <body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
 <div class="page" role="main">
 
-  <!-- Header -->
   <header>
-    <div class="dots" aria-hidden="true">
-      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-    </div>
+    <svg class="crescent" viewBox="0 0 48 48" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e08e"/><stop offset="1" stop-color="#c9a227"/></linearGradient></defs>
+      <path d="M31 6a18 18 0 1 0 0 36 14 14 0 1 1 0-36z" fill="url(#g)"/>
+      <polygon points="36,14 37.6,18.4 42.2,18.6 38.6,21.4 39.8,25.8 36,23.3 32.2,25.8 33.4,21.4 29.8,18.6 34.4,18.4" fill="url(#g)"/>
+    </svg>
     <h1 aria-label="Osmanlı Zaman Pusulası">عثمانلى زمان پوصولاسى</h1>
     <h2>Osmanlı Zaman Pusulası</h2>
-    <div class="sub-header">
-      <span>İstanbul · سنة ١٤٤٦</span>
+    <div class="chips">
+      <span class="chip"><span class="dot"></span><span id="dateGreg">İstanbul</span></span>
+      <span class="chip arabic" id="dateHijri" dir="rtl"></span>
     </div>
   </header>
 
-  <!-- Clocks -->
   <div class="clocks-row" aria-label="Saat göstergeleri">
 
-    <!-- Alafranga -->
-    <div class="clock-wrap" role="region" aria-label="Alafranga (modern) saat">
-      <div class="gold-ring">
-        <canvas id="canvasAlafranga" width="260" height="260" aria-hidden="true"></canvas>
-      </div>
+    <div class="card" role="region" aria-label="Alafranga (modern) saat">
+      <span class="badge a">Zevali · Avrupai Saat</span>
+      <div class="ring"><canvas id="canvasAlafranga" width="260" height="260" aria-hidden="true"></canvas></div>
       <div class="clock-label">
-        <div class="clock-sublabel">Zevali · Avrupai Saat</div>
-        <div class="clock-digital" id="digitalAlafranga" aria-live="polite">--:--:--</div>
+        <div class="clock-digital" id="digitalAlafranga">--:--:--</div>
         <div class="clock-name">Alafranga</div>
       </div>
     </div>
 
-    <!-- Separator -->
-    <div class="sep" aria-hidden="true">
-      <div class="sep-line"></div>
-      <svg class="sep-hex" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <polygon points="14,1 27,7 27,21 14,27 1,21 1,7" fill="none" stroke="#c9a227" stroke-width="1.2"/>
-        <circle cx="14" cy="14" r="5" fill="none" stroke="#c9a227" stroke-width="1"/>
-        <circle cx="14" cy="14" r="2" fill="#c9a227"/>
-      </svg>
-      <div class="sep-line"></div>
-    </div>
-
-    <!-- Alaturka -->
-    <div class="clock-wrap" role="region" aria-label="Alaturka (Osmanlı ezani) saat. Gün akşam ezanıyla başlar ve o an 12:00'yi gösterir.">
-      <div class="gold-ring">
-        <canvas id="canvasAlaturka" width="260" height="260" aria-hidden="true"></canvas>
-      </div>
+    <div class="card" role="region" aria-label="Alaturka (Osmanlı ezani) saat. Gün akşam ezanıyla başlar ve o an 12:00'yi gösterir.">
+      <span class="badge t">Ezani · Osmanlı Saati</span>
+      <div class="ring"><canvas id="canvasAlaturka" width="260" height="260" aria-hidden="true"></canvas></div>
       <div class="clock-label">
-        <div class="clock-sublabel">Ezani · Osmanlı Saati</div>
-        <div class="clock-digital" id="digitalAlaturka" aria-live="polite">--:--:--</div>
+        <div class="clock-digital" id="digitalAlaturka">--:--:--</div>
         <div class="clock-name">Alaturka</div>
-        <div class="clock-status" id="statusAlaturka">Akşam vakti yükleniyor...</div>
+        <div class="clock-status" id="statusAlaturka">Akşam vakti yükleniyor…</div>
+        <div class="clock-next" id="nextAlaturka"></div>
       </div>
     </div>
   </div>
 
-  <!-- Ihtiyat panel -->
   <div class="panel" role="region" aria-label="İhtiyat dakikası ayarı">
     <div class="panel-sup">Temkinli Vakit</div>
     <div class="panel-title">İhtiyat Dakikası</div>
-    <div class="ihtiyat-btns" role="group" aria-label="İhtiyat seçenekleri" id="ihtiyatBtns"></div>
+    <div class="segmented" role="group" aria-label="İhtiyat seçenekleri" id="ihtiyatBtns"></div>
     <p class="panel-note" id="ihtiyatNote"></p>
   </div>
 
-  <!-- Info -->
   <div class="info-box">
     <strong>Alaturka (Ezani) Saat:</strong> Osmanlı geleneğinde gün, güneşin batışıyla —
     Akşam Ezanı vaktiyle — başlar. O an saat tam <em>12:00</em>'yi gösterir.
     Böylece her günün akşam ezanı, zamanın sıfırlandığı andır.
   </div>
 
-  <!-- Footer -->
-  <footer>
-    <div class="dots" aria-hidden="true" style="margin-bottom:.5rem"><span class="dot"></span></div>
-    <p>İstanbul Akşam Vakitleri</p>
-  </footer>
+  <footer>İSTANBUL AKŞAM VAKİTLERİ</footer>
 </div>
+
+<div class="scrim" id="scrim"></div>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menü" aria-hidden="true" tabindex="-1" inert>
+  <div class="drawer-head">
+    <div class="panel-sup">Osmanlı Zaman Pusulası</div>
+    <div class="drawer-title">Menü</div>
+  </div>
+
+  <section class="d-card" aria-label="Ezan vakitleri">
+    <div class="d-label">Ezan Vakitleri</div>
+    <div class="next-pill" id="nextVakit">Yükleniyor…</div>
+    <ul class="vakit-list" id="vakitList"></ul>
+    <p class="d-note" id="timesNote"></p>
+  </section>
+
+  <section class="d-card" aria-label="Hicri takvim">
+    <div class="d-label">Hicri Takvim</div>
+    <div class="h-row">
+      <div class="h-day" id="hDay">–</div>
+      <div>
+        <div class="h-month" id="hMonth">–</div>
+        <div class="h-ar" id="hAr" dir="rtl"></div>
+      </div>
+    </div>
+    <p class="d-note">Hicri gün akşam ezanıyla başlar. Ümmü'l-Kurâ takvimine göre hesaplanır; Diyanet takvimiyle bir gün fark olabilir.</p>
+  </section>
+
+  <section class="d-card" aria-label="Ezan bildirimi">
+    <div class="d-label">Ezan Bildirimi</div>
+    <div class="set-row">
+      <div class="set-title">Vakit girince haber ver</div>
+      <button class="switch" id="notifSwitch" type="button" role="switch" aria-checked="false" aria-label="Ezan bildirimi"></button>
+    </div>
+    <p class="d-note" id="notifNote"></p>
+    <button class="link-btn" id="notifTest" type="button">Deneme bildirimi gönder</button>
+  </section>
+</aside>
+
+<button class="menu-btn" id="menuBtn" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="drawer">
+  <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+</button>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
@@ -303,180 +398,171 @@
   const ARABIC = ['١٢','١','٢','٣','٤','٥','٦','٧','٨','٩','١٠','١١'];
   const LATIN  = ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
   const IHTIYAT_OPTIONS = [0, 2, 5, 8, 10, 15];
+  const IST_OFFSET_MS = 3 * 3600 * 1000;           // İstanbul: UTC+3 (sabit)
+  const LAT = 41.0082, LON = 28.9784;
 
   /* ── State ── */
   let ihtiyat = 5;
-  let rawMaghribSeconds = null;   // seconds since midnight (no ihtiyat)
-  let maghribTotalSeconds = null; // rawMaghribSeconds + ihtiyat*60 (mod 86400)
+  try { const s = parseInt(localStorage.getItem('ottoman-ihtiyat'), 10); if (IHTIYAT_OPTIONS.includes(s)) ihtiyat = s; } catch (e) {}
+  let rawMaghribSeconds   = null;   // ihtiyatsız akşam vakti (sn, gece yarısından)
+  let maghribTotalSeconds = null;   // + ihtiyat
+  let maghribSource       = '';     // 'api' | 'cache' | 'calc'
+  let loadedDayKey        = null;   // vaktin alındığı gün
+  let loading             = false;
+  let timings             = null;   // { Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha } sn
 
-  /* ── Canvas setup ── */
+  /* ── İstanbul saati (cihaz saat diliminden bağımsız) ── */
+  function istNow() {
+    const t = Date.now() + IST_OFFSET_MS;
+    const d = new Date(t);                           // getUTC* = İstanbul duvar saati
+    const sec = d.getUTCHours() * 3600 + d.getUTCMinutes() * 60 + d.getUTCSeconds() + d.getUTCMilliseconds() / 1000;
+    const key = `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`;
+    return { t, d, sec, key };
+  }
+
+  /* ── Canvas setup (boyut dinamik) ── */
   const cvA = document.getElementById('canvasAlafranga');
   const cvT = document.getElementById('canvasAlaturka');
   const ctxA = cvA.getContext('2d');
   const ctxT = cvT.getContext('2d');
-  const SIZE = cvA.width;       // 260
-  const R    = SIZE / 2;        // 130
+  let SIZE = 260, R = 130;
 
-  /* ── Draw one clock face ── */
-  function drawClock(ctx, angles, numerals, isArabic) {
+  function resize() {
+    const vw  = window.innerWidth;
+    const avail = vw >= 760 ? Math.min((vw - 140) / 2, 300) : Math.min(vw - 100, 300);
+    SIZE = Math.max(200, Math.floor(avail));
+    R = SIZE / 2;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    [[cvA, ctxA], [cvT, ctxT]].forEach(([cv, ctx]) => {
+      cv.style.width = cv.style.height = SIZE + 'px';
+      cv.width = cv.height = Math.round(SIZE * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    });
+  }
+
+  /* ── Kadran çizimi ── */
+  function drawClock(ctx, angles, numerals, isArabic, accent) {
     ctx.clearRect(0, 0, SIZE, SIZE);
 
-    /* Face background */
-    const grad = ctx.createRadialGradient(R * 0.85, R * 0.7, 0, R, R, R);
-    grad.addColorStop(0,   '#fdf6e3');
-    grad.addColorStop(0.4, '#f5e8c4');
-    grad.addColorStop(1,   '#e8d5a0');
-    ctx.beginPath();
-    ctx.arc(R, R, R, 0, Math.PI * 2);
-    ctx.fillStyle = grad;
-    ctx.fill();
+    const grad = ctx.createRadialGradient(R * 0.8, R * 0.65, 0, R, R, R);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.6, '#fff8e8');
+    grad.addColorStop(1, '#f6e7c8');
+    ctx.beginPath(); ctx.arc(R, R, R, 0, Math.PI * 2); ctx.fillStyle = grad; ctx.fill();
 
-    /* Inset shadow (fake) */
-    const shadow = ctx.createRadialGradient(R, R, R * 0.85, R, R, R);
-    shadow.addColorStop(0, 'rgba(80,50,10,0)');
-    shadow.addColorStop(1, 'rgba(80,50,10,0.16)');
-    ctx.beginPath();
-    ctx.arc(R, R, R, 0, Math.PI * 2);
-    ctx.fillStyle = shadow;
-    ctx.fill();
+    /* iç gölge */
+    const sh = ctx.createRadialGradient(R, R, R * 0.86, R, R, R);
+    sh.addColorStop(0, 'rgba(120,80,30,0)');
+    sh.addColorStop(1, 'rgba(120,80,30,.14)');
+    ctx.beginPath(); ctx.arc(R, R, R, 0, Math.PI * 2); ctx.fillStyle = sh; ctx.fill();
 
-    /* Outer decorative circle */
-    ctx.beginPath();
-    ctx.arc(R, R, R * 0.95, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(200,160,40,0.5)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
+    /* ince iç halka */
+    ctx.beginPath(); ctx.arc(R, R, R * 0.62, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(201,162,39,.18)'; ctx.lineWidth = 1; ctx.stroke();
 
-    /* Rumi pattern (simple repeated hexagon) — lightweight version */
-    ctx.save();
-    ctx.globalAlpha = 0.055;
-    ctx.strokeStyle = '#8b6914';
-    ctx.lineWidth = 0.5;
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.moveTo(R, R);
-      ctx.lineTo(R + Math.cos(a) * R * 0.9, R + Math.sin(a) * R * 0.9);
-      ctx.stroke();
-    }
-    for (let cr = 0.25; cr <= 0.85; cr += 0.2) {
-      ctx.beginPath();
-      ctx.arc(R, R, R * cr, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    /* Tick marks */
+    /* işaretler: saatler çizgi, dakikalar nokta */
     for (let i = 0; i < 60; i++) {
-      const a   = (i / 60) * Math.PI * 2 - Math.PI / 2;
-      const maj = i % 5 === 0;
-      const r1  = R * 0.93;
-      const r2  = maj ? R * 0.85 : R * 0.89;
-      ctx.beginPath();
-      ctx.moveTo(R + Math.cos(a) * r1, R + Math.sin(a) * r1);
-      ctx.lineTo(R + Math.cos(a) * r2, R + Math.sin(a) * r2);
-      ctx.strokeStyle = maj ? 'rgba(139,105,20,0.9)' : 'rgba(200,162,40,0.5)';
-      ctx.lineWidth   = maj ? 2 : 0.8;
-      ctx.stroke();
+      const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
+      const major = i % 5 === 0;
+      if (major) {
+        ctx.beginPath();
+        ctx.moveTo(R + Math.cos(a) * R * 0.92, R + Math.sin(a) * R * 0.92);
+        ctx.lineTo(R + Math.cos(a) * R * 0.86, R + Math.sin(a) * R * 0.86);
+        ctx.strokeStyle = accent; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(R + Math.cos(a) * R * 0.9, R + Math.sin(a) * R * 0.9, 1, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(169,128,28,.45)'; ctx.fill();
+      }
     }
 
-    /* Numerals */
-    const numR = R * 0.78;
-    ctx.textAlign    = 'center';
-    ctx.textBaseline = 'middle';
+    /* rakamlar */
+    const numR = R * 0.71;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4a2c14';
+    ctx.font = isArabic
+      ? `700 ${Math.round(R * 0.15)}px 'Amiri', serif`
+      : `700 ${Math.round(R * 0.13)}px 'Cormorant Garamond', serif`;
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-      const x = R + Math.cos(a) * numR;
-      const y = R + Math.sin(a) * numR;
-      ctx.fillStyle = '#3d2408';
-      ctx.font      = `600 ${Math.round(R * 0.135)}px ${isArabic ? "'Amiri', serif" : "'Cormorant Garamond', serif"}`;
-      ctx.fillText(numerals[i], x, y);
+      ctx.fillText(numerals[i], R + Math.cos(a) * numR, R + Math.sin(a) * numR + (isArabic ? R * 0.02 : 0));
     }
 
-    /* ── Hands ── */
-    function hand(angleDeg, length, width, color, shadow) {
-      const a     = (angleDeg - 90) * Math.PI / 180;
-      const backL = length * 0.18;
+    /* ibreler */
+    function hand(deg, len, width, color, back, shadow) {
+      const a = (deg - 90) * Math.PI / 180;
       ctx.save();
-      if (shadow) {
-        ctx.shadowColor   = 'rgba(40,20,5,0.35)';
-        ctx.shadowBlur    = 4;
-        ctx.shadowOffsetX = 2;
-        ctx.shadowOffsetY = 2;
-      }
+      if (shadow) { ctx.shadowColor = 'rgba(74,44,20,.28)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2; }
       ctx.beginPath();
-      ctx.moveTo(R - Math.cos(a) * backL, R - Math.sin(a) * backL);
-      ctx.lineTo(R + Math.cos(a) * length, R + Math.sin(a) * length);
-      ctx.strokeStyle = color;
-      ctx.lineWidth   = width;
-      ctx.lineCap     = 'round';
-      ctx.stroke();
+      ctx.moveTo(R - Math.cos(a) * len * back, R - Math.sin(a) * len * back);
+      ctx.lineTo(R + Math.cos(a) * len, R + Math.sin(a) * len);
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.stroke();
       ctx.restore();
     }
+    hand(angles.hour,   R * 0.48, R * 0.07,  '#4a2c14', 0.12, true);
+    hand(angles.minute, R * 0.68, R * 0.045, '#6b4326', 0.12, true);
+    hand(angles.second, R * 0.76, R * 0.018, '#e4604f', 0.22, false);
 
-    hand(angles.hour,   R * 0.52, R * 0.055, '#3d2408', true);
-    hand(angles.minute, R * 0.70, R * 0.035, '#3d2408', true);
-    hand(angles.second, R * 0.78, R * 0.018, '#b8292e', false);
-
-    /* Center cap */
-    ctx.beginPath();
-    ctx.arc(R, R, R * 0.04, 0, Math.PI * 2);
-    ctx.fillStyle = '#8b6914';
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(R, R, R * 0.025, 0, Math.PI * 2);
-    ctx.fillStyle = '#f0d060';
-    ctx.fill();
+    /* merkez */
+    ctx.beginPath(); ctx.arc(R, R, R * 0.055, 0, Math.PI * 2); ctx.fillStyle = '#c9a227'; ctx.fill();
+    ctx.beginPath(); ctx.arc(R, R, R * 0.022, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
   }
 
-  /* ── Angle calculators ── */
-  function alafrAngles(d) {
-    const h  = d.getHours() % 12;
-    const m  = d.getMinutes();
-    const s  = d.getSeconds();
-    const ms = d.getMilliseconds();
-    const ss = s + ms / 1000;
-    const mm = m + ss / 60;
-    const hh = h + mm / 60;
-    return { hour: hh * 30, minute: mm * 6, second: ss * 6 };
+  /* ── Açılar ── */
+  function alafrAngles(sec) {
+    const h = (sec / 3600) % 12, m = (sec / 60) % 60, s = sec % 60;
+    return { hour: h * 30, minute: m * 6, second: s * 6 };
   }
 
-  function alaturkaAngles(d) {
+  function alaturkaElapsed(sec) {                    // akşam ezanından beri geçen sn (0..43200)
+    let e = sec - maghribTotalSeconds;
+    if (e < 0) e += 86400;
+    return e % 43200;
+  }
+
+  function alaturkaAngles(sec) {
     if (maghribTotalSeconds === null) return { hour: 0, minute: 0, second: 0 };
-    const cur = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() + d.getMilliseconds() / 1000;
-    let elapsed = cur - maghribTotalSeconds;
-    if (elapsed < 0) elapsed += 86400;
-    elapsed = elapsed % 43200;
-    const h = Math.floor(elapsed / 3600);
-    const m = Math.floor((elapsed % 3600) / 60);
-    const s = elapsed % 60;
-    return {
-      hour:   (h + (m + s / 60) / 60) * 30,
-      minute: (m + s / 60) * 6,
-      second: s * 6,
-    };
+    return alafrAngles(alaturkaElapsed(sec));
   }
 
-  /* ── Digital time strings ── */
-  function pad(n) { return String(Math.floor(n)).padStart(2, '0'); }
+  /* ── Dijital ── */
+  const pad = n => String(Math.floor(n)).padStart(2, '0');
+  const hms = s => `${pad(s / 3600)}:${pad((s % 3600) / 60)}:${pad(s % 60)}`;
 
-  function alafrDigital(d) {
-    return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-  }
-
-  function alaturkaDigital(d) {
+  function alaturkaDigital(sec) {
     if (maghribTotalSeconds === null) return '--:--:--';
-    const cur = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
-    let elapsed = cur - maghribTotalSeconds;
-    if (elapsed < 0) elapsed += 86400;
-    elapsed = elapsed % 43200;
-    const h = Math.floor(elapsed / 3600) || 12;
-    const m = Math.floor((elapsed % 3600) / 60);
-    const s = Math.floor(elapsed % 60);
-    return `${pad(h)}:${pad(m)}:${pad(s)}`;
+    const e = Math.floor(alaturkaElapsed(sec));
+    const h = Math.floor(e / 3600) || 12;
+    return `${pad(h)}:${pad((e % 3600) / 60)}:${pad(e % 60)}`;
   }
 
-  /* ── Apply ihtiyat ── */
+  /* ── Yardımcı: DOM metni sadece değişince yaz ── */
+  const cache = {};
+  function setText(id, str) {
+    if (cache[id] === str) return;
+    cache[id] = str;
+    document.getElementById(id).textContent = str;
+  }
+
+  /* ── Güneş batışı hesabı (API yedeği) ── */
+  /*SOLAR*/
+  function sunsetSeconds(year, month, day) {         // İstanbul yerel saatiyle, sn
+    const start = Date.UTC(year, month - 1, day), y0 = Date.UTC(year, 0, 0);
+    const N = Math.round((start - y0) / 86400000);
+    const g = 2 * Math.PI / 365 * (N - 1);
+    const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g)
+             - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    const dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g)
+              - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g)
+              - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    const lat = LAT * Math.PI / 180;
+    const cosHa = Math.cos(90.833 * Math.PI / 180) / (Math.cos(lat) * Math.cos(dec)) - Math.tan(lat) * Math.tan(dec);
+    const ha = Math.acos(Math.max(-1, Math.min(1, cosHa))) * 180 / Math.PI;
+    const utcMin = 720 - 4 * (LON - ha) - eq;
+    return Math.round((utcMin + 180) * 60);
+  }
+  /*END*/
+
+  /* ── İhtiyat ── */
   function applyIhtiyat() {
     if (rawMaghribSeconds === null) return;
     maghribTotalSeconds = (rawMaghribSeconds + ihtiyat * 60) % 86400;
@@ -484,92 +570,266 @@
   }
 
   function updateStatusLine() {
-    const h = Math.floor(maghribTotalSeconds / 3600);
-    const m = Math.floor((maghribTotalSeconds % 3600) / 60);
+    const m = Math.floor(maghribTotalSeconds / 60);
     const suffix = ihtiyat > 0 ? ` (+${ihtiyat} dk ihtiyat)` : '';
-    document.getElementById('statusAlaturka').textContent =
-      `Akşam Ezanı: ${pad(h)}:${pad(m)}${suffix}`;
+    const approx = maghribSource === 'calc' ? ' · hesaplanan' : '';
+    setText('statusAlaturka', `Akşam Ezanı: ${pad(m / 60)}:${pad(m % 60)}${suffix}${approx}`);
   }
 
-  /* ── Ihtiyat buttons ── */
+  /* ── İhtiyat butonları ── */
   const btnsContainer = document.getElementById('ihtiyatBtns');
-  const noteEl        = document.getElementById('ihtiyatNote');
+  const noteEl = document.getElementById('ihtiyatNote');
+
+  function updateNote() {
+    noteEl.textContent = ihtiyat === 0 ? 'İhtiyat uygulanmıyor' : `Akşam vaktine ${ihtiyat} dakika eklenmektedir`;
+  }
 
   IHTIYAT_OPTIONS.forEach(val => {
     const btn = document.createElement('button');
-    btn.className   = 'ihtiyat-btn' + (val === ihtiyat ? ' active' : '');
+    btn.type = 'button';
+    btn.className = 'ihtiyat-btn' + (val === ihtiyat ? ' active' : '');
     btn.textContent = val === 0 ? '—' : `+${val}`;
     btn.setAttribute('aria-pressed', val === ihtiyat ? 'true' : 'false');
     btn.setAttribute('aria-label', `${val} dakika ihtiyat`);
     btn.dataset.val = val;
     btn.addEventListener('click', () => {
       ihtiyat = val;
-      document.querySelectorAll('.ihtiyat-btn').forEach(b => {
-        const active = parseInt(b.dataset.val) === ihtiyat;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      try { localStorage.setItem('ottoman-ihtiyat', String(val)); } catch (e) {}
+      btnsContainer.querySelectorAll('.ihtiyat-btn').forEach(b => {
+        const on = parseInt(b.dataset.val, 10) === ihtiyat;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
-      noteEl.textContent = ihtiyat === 0
-        ? 'İhtiyat uygulanmıyor'
-        : `Akşam vaktine ${ihtiyat} dakika eklenmektedir`;
+      updateNote();
       applyIhtiyat();
     });
     btnsContainer.appendChild(btn);
   });
-  noteEl.textContent = `Akşam vaktine ${ihtiyat} dakika eklenmektedir`;
+  updateNote();
 
-  /* ── Fetch Maghrib ── */
+  /* ── Akşam vaktini al: API → önbellek → hesaplama ── */
   async function fetchMaghrib() {
+    if (loading) return;
+    loading = true;
+    const { d, key } = istNow();
+    const Y = d.getUTCFullYear(), M = d.getUTCMonth() + 1, D = d.getUTCDate();
+    const dateStr = `${pad(D)}-${pad(M)}-${Y}`;
+    const cacheKey = 'ottoman-times-' + key;
+    let secs = null, src = '', tm = null;
+
     try {
-      const d       = new Date();
-      const dateStr = `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()}`;
-      const url     = `https://api.aladhan.com/v1/timingsByCity?city=Istanbul&country=Turkey&method=13&date=${dateStr}`;
-      console.info('[OttomanClock] Fetching Maghrib ...');
-      const res  = await fetch(url);
+      const ctrl = new AbortController();
+      const to = setTimeout(() => ctrl.abort(), 7000);
+      const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=Istanbul&country=Turkey&method=13&date=${dateStr}`, { signal: ctrl.signal });
+      clearTimeout(to);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      const str  = data?.data?.timings?.Maghrib;
-      if (!str) throw new Error('Maghrib verisi bulunamadı');
-      const [h, m]       = str.split(':').map(Number);
-      rawMaghribSeconds  = h * 3600 + m * 60;
-      console.info(`[OttomanClock] Ham Maghrib: ${str}`);
-      applyIhtiyat();
+      const mt = /(\d{1,2}):(\d{2})/.exec(data?.data?.timings?.Maghrib || '');
+      if (!mt) throw new Error('Maghrib verisi bulunamadı');
+      const T = data.data.timings; tm = {};
+      for (const k of ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']) {
+        const x = /(\d{1,2}):(\d{2})/.exec(T[k] || '');
+        if (x) tm[k] = (+x[1]) * 3600 + (+x[2]) * 60;
+      }
+      secs = (+mt[1]) * 3600 + (+mt[2]) * 60; tm.Maghrib = secs; src = 'api';
+      try { localStorage.setItem(cacheKey, JSON.stringify(tm)); } catch (e) {}
     } catch (e) {
-      console.error('[OttomanClock] Hata:', e.message);
-      rawMaghribSeconds  = 20 * 3600 + 30 * 60;  // fallback 20:30
-      applyIhtiyat();
-      document.getElementById('statusAlaturka').textContent = 'Tahmini akşam vakti (20:30)';
+      console.warn('[OttomanClock] API alınamadı:', e.message);
+      try { const c = JSON.parse(localStorage.getItem(cacheKey)); if (c && c.Maghrib > 0) { tm = c; secs = c.Maghrib; src = 'cache'; } } catch (e2) {}
+      if (secs === null) { secs = sunsetSeconds(Y, M, D); tm = { Maghrib: secs }; src = 'calc'; }
+    }
+
+    rawMaghribSeconds = secs;
+    maghribSource = src;
+    loadedDayKey = key;
+    loading = false;
+    timings = tm;
+    nextKey = '';
+    applyIhtiyat();
+    renderTimes();
+    updateNext(istNow());
+  }
+
+  /* ── Tarih çipleri ── */
+  const fmtGreg = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long', timeZone: 'UTC' });
+  let fmtHijri = null;
+  try { fmtHijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); } catch (e) {}
+  let dateKey = '';
+
+  function updateDates(now) {
+    const after = maghribTotalSeconds !== null && now.sec >= maghribTotalSeconds;  // hicri gün akşamla başlar
+    const k = now.key + (after ? '+' : '');
+    if (k === dateKey) return;
+    dateKey = k;
+    setText('dateGreg', fmtGreg.format(new Date(now.t)));
+    if (fmtHijri) {
+      try { setText('dateHijri', fmtHijri.format(new Date(now.t + (after ? 86400000 : 0)))); } catch (e) {}
+    }
+    renderHijriCard(now, after);
+  }
+
+  /* ── Menü: vakit listesi, hicri kart, bildirim ── */
+  const $ = id => document.getElementById(id);
+  const VAKITLER = [['Fajr','İmsak'],['Sunrise','Güneş'],['Dhuhr','Öğle'],['Asr','İkindi'],['Maghrib','Akşam'],['Isha','Yatsı']];
+  const vName = k => (VAKITLER.find(v => v[0] === k) || [])[1] || k;
+  const hm = s => `${pad(s / 3600)}:${pad((s % 3600) / 60)}`;
+  let nextKey = '';
+
+  function alaturkaHM(s) {                           // ezani saat (akşam = 12:00)
+    if (rawMaghribSeconds === null) return '--:--';
+    const e = ((s - rawMaghribSeconds) % 86400 + 86400) % 86400 % 43200;
+    return `${pad(Math.floor(e / 3600) || 12)}:${pad((e % 3600) / 60)}`;
+  }
+
+  function renderTimes() {
+    const ul = $('vakitList');
+    if (!timings) { ul.innerHTML = '<li class="muted">Vakitler yükleniyor…</li>'; return; }
+    ul.innerHTML = '<li class="head"><span>Vakit</span><span>Alafranga</span><span>Alaturka</span></li>' +
+      VAKITLER.map(([k, name]) => {
+        const t = timings[k];
+        return `<li class="${k === nextKey ? 'next' : ''}"><span class="v-name">${name}</span>` +
+               `<span class="v-time">${t == null ? '—' : hm(t)}</span><span class="v-alt">${t == null ? '—' : alaturkaHM(t)}</span></li>`;
+      }).join('');
+    setText('timesNote',
+      maghribSource === 'api'   ? 'Kaynak: Aladhan · Diyanet hesaplama yöntemi. Alaturka sütununda akşam ezanı 12:00 sayılır.' :
+      maghribSource === 'cache' ? 'Çevrimdışı: bugünün kayıtlı vakitleri gösteriliyor.' :
+                                  'Vakitler alınamadı; yalnızca akşam vakti hesaplandı.');
+  }
+
+  function updateNext(now) {
+    if (!timings) return;
+    let nk = null, left;
+    for (const [k] of VAKITLER) if (timings[k] != null && timings[k] > now.sec) { nk = k; break; }
+    if (nk) left = timings[nk] - now.sec;
+    else if (timings.Fajr != null) { nk = 'Fajr'; left = timings.Fajr + 86400 - now.sec; }
+    else return;
+    if (nk !== nextKey) { nextKey = nk; renderTimes(); }
+    setText('nextVakit', `${vName(nk)} vaktine ${hms(left)}`);
+  }
+
+  /* hicri kart */
+  const HIJRI_AYLAR = ['Muharrem','Safer','Rebiülevvel','Rebiülahir','Cemaziyelevvel','Cemaziyelahir','Recep','Şaban','Ramazan','Şevval','Zilkade','Zilhicce'];
+  let fmtHijriNum = null;
+  try { fmtHijriNum = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' }); } catch (e) {}
+
+  function renderHijriCard(now, after) {
+    if (!fmtHijriNum) return;
+    try {
+      const date = new Date(now.t + (after ? 86400000 : 0));
+      const parts = fmtHijriNum.formatToParts(date);
+      const g = t => (parts.find(x => x.type === t) || {}).value || '';
+      setText('hDay', g('day'));
+      setText('hMonth', `${HIJRI_AYLAR[(+g('month') || 1) - 1]} ${g('year')}`);
+      if (fmtHijri) setText('hAr', fmtHijri.format(date));
+    } catch (e) {}
+  }
+
+  /* bildirim */
+  let notifOn = false;
+  try { notifOn = localStorage.getItem('ottoman-notif') === '1'; } catch (e) {}
+  let lastFired = '';
+  let toastTimer = null;
+
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 8000);
+  }
+
+  function notify(title, body) {
+    showToast(`${title} — ${body}`);
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body, tag: 'ottoman-vakit' });
+    } catch (e) {}
+  }
+
+  function paintNotif() {
+    const sw = $('notifSwitch');
+    sw.classList.toggle('on', notifOn);
+    sw.setAttribute('aria-checked', notifOn ? 'true' : 'false');
+    setText('notifNote',
+      !notifOn ? 'Kapalı. Açarsanız her vakit girdiğinde haber verilir.' :
+      !('Notification' in window) ? 'Tarayıcı bildirimi desteklenmiyor; yalnızca sayfa içi uyarı gösterilir.' :
+      Notification.permission === 'granted' ? 'Açık. Bildirimler sayfa/sekme açıkken gelir.' :
+      'Tarayıcı bildirim izni verilmedi; yalnızca sayfa içi uyarı gösterilir.');
+  }
+
+  async function setNotif(on) {
+    if (on && 'Notification' in window && Notification.permission === 'default') {
+      try { await Notification.requestPermission(); } catch (e) {}
+    }
+    notifOn = on;
+    try { localStorage.setItem('ottoman-notif', on ? '1' : '0'); } catch (e) {}
+    paintNotif();
+  }
+
+  function checkNotifications(now) {
+    if (!notifOn || !timings) return;
+    for (const [k, name] of VAKITLER) {
+      const t = timings[k];
+      if (t == null || now.sec < t || now.sec >= t + 60) continue;
+      const id = now.key + k;
+      if (id === lastFired) return;
+      lastFired = id;
+      notify(`${name} vakti girdi`, k === 'Maghrib' ? 'Akşam ezanı: gün yeniden başlıyor.' : `${hm(t)} · alaturka ${alaturkaHM(t)}`);
+      return;
     }
   }
 
-  fetchMaghrib();
+  $('notifSwitch').addEventListener('click', () => setNotif(!notifOn));
+  $('notifTest').addEventListener('click', () => notify('Deneme bildirimi', 'Bildirimler çalışıyor.'));
+  paintNotif();
+  renderTimes();
 
-  /* ── Tick loop ── */
+  /* arka planda da çalışsın diye rAF yerine zamanlayıcı */
+  setInterval(() => { const now = istNow(); checkNotifications(now); updateNext(now); }, 1000);
+
+  /* hamburger menü */
+  const menuBtn = $('menuBtn'), drawer = $('drawer'), scrim = $('scrim'), pageEl = document.querySelector('.page');
+  function setMenu(open) {
+    drawer.classList.toggle('open', open);
+    scrim.classList.toggle('open', open);
+    menuBtn.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menuBtn.setAttribute('aria-label', open ? 'Menüyü kapat' : 'Menüyü aç');
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    drawer.inert = !open;
+    pageEl.inert = open;
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) drawer.focus(); else menuBtn.focus();
+  }
+  menuBtn.addEventListener('click', () => setMenu(!drawer.classList.contains('open')));
+  scrim.addEventListener('click', () => setMenu(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) setMenu(false); });
+
+  /* ── Ana döngü ── */
   function tick() {
-    const now = new Date();
+    const now = istNow();
 
-    drawClock(ctxA, alafrAngles(now),    LATIN,  false);
-    drawClock(ctxT, alaturkaAngles(now), ARABIC, true);
+    /* gün değiştiyse yeni günün vaktini al */
+    if (loadedDayKey !== null && now.key !== loadedDayKey) fetchMaghrib();
 
-    document.getElementById('digitalAlafranga').textContent = alafrDigital(now);
-    document.getElementById('digitalAlaturka').textContent  = alaturkaDigital(now);
+    drawClock(ctxA, alafrAngles(now.sec),    LATIN,  false, '#3a62a8');
+    drawClock(ctxT, alaturkaAngles(now.sec), ARABIC, true,  '#2f8f83');
+
+    setText('digitalAlafranga', hms(now.sec));
+    setText('digitalAlaturka',  alaturkaDigital(now.sec));
+
+    if (maghribTotalSeconds !== null) {
+      const left = 86400 - ((now.sec - maghribTotalSeconds + 86400) % 86400);
+      setText('nextAlaturka', `Yeni güne kalan: ${hms(left % 86400)}`);
+    }
+    updateDates(now);
 
     requestAnimationFrame(tick);
   }
 
-  requestAnimationFrame(tick);
-
-  /* ── Responsive canvas resize ── */
-  function resize() {
-    const maxR = Math.min(window.innerWidth * 0.38, 260);
-    const size = Math.max(180, maxR);
-    [cvA, cvT].forEach(cv => {
-      cv.width  = size;
-      cv.height = size;
-    });
-  }
   window.addEventListener('resize', resize);
   resize();
+  fetchMaghrib();
+  requestAnimationFrame(tick);
 })();
 </script>
 </body>
